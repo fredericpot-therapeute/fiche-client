@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fiche Consultation Ostéo-Énergétique</title>
+
+  <!-- docx v8.5 via CDN -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+
+  <style>
+    :root {
+      --vert-header: #2c3e2d;
+      --vert-label: #4a6741;
+      --fond: #f0ede8;
+      --blanc: #ffffff;
+      --gris-clair: #e8e4df;
+      --texte: #1a2b1a;
+      --vert-clair: #6a9b60;
+      --vert-hover: #3d5c3a;
+      --rouge: #c0392b;
+      --orange: #e67e22;
+      --rayon: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--fond);
+      color: var(--texte);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--vert-header);
+      color: white;
+      padding: 18px 20px 14px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-top: 3px;
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      background: white;
+      margin: 14px 12px;
+      border-radius: var(--rayon);
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    }
+    .section-titre {
+      background: var(--vert-header);
+      color: white;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    /* ── ÉTAPE 1 : PHOTOS ── */
+    .etape-photo {
+      padding: 20px 16px;
+    }
+    .photos-rangee {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .photo-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .photo-slot-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--vert-label);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+    .btn-photo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 16px 10px;
+      background: var(--vert-label);
+      color: white;
+      border: none;
+      border-radius: var(--rayon);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 80px;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .btn-photo:hover { background: var(--vert-hover); }
+    .btn-photo.photo-ok { background: #27ae60; }
+    .btn-photo svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .input-photo { display: none; }
+
+    .apercu-mini {
+      width: 100%;
+      border-radius: 6px;
+      border: 2px solid #27ae60;
+      max-height: 120px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .btn-transcrire {
+      width: 100%;
+      margin-top: 4px;
+      padding: 16px;
+      background: var(--vert-label);
+      color: white;
+      border: none;
+      border-radius: var(--rayon);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-transcrire:hover { background: var(--vert-hover); }
+    .btn-transcrire:disabled { background: #aaa; cursor: default; }
+
+    /* ── CHARGEMENT ── */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: var(--vert-label);
+      font-style: italic;
+    }
+    .spinner {
+      width: 30px; height: 30px;
+      border: 3px solid var(--gris-clair);
+      border-top-color: var(--vert-label);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── FORMULAIRE ── */
+    .champs {
+      padding: 10px 14px 16px;
+    }
+    .champ {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+    .champ label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--vert-label);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .champ input,
+    .champ textarea,
+    .champ select {
+      border: 1.5px solid var(--gris-clair);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: var(--fond);
+      color: var(--texte);
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .champ input:focus,
+    .champ textarea:focus,
+    .champ select:focus {
+      outline: none;
+      border-color: var(--vert-label);
+      background: white;
+    }
+    .champ textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .champ-rangee {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .champ-rangee-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Contre-indications */
+    .contre-indications {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+    .ci-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--fond);
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gris-clair);
+    }
+    .ci-item label {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: var(--texte);
+    }
+    .ci-toggle {
+      display: flex;
+      gap: 6px;
+    }
+    .ci-toggle button {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1.5px solid var(--gris-clair);
+      background: white;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ci-toggle button.actif-non {
+      background: #27ae60;
+      color: white;
+      border-color: #27ae60;
+    }
+    .ci-toggle button.actif-oui {
+      background: var(--rouge);
+      color: white;
+      border-color: var(--rouge);
+    }
+
+    /* ── BOUTONS ACTIONS ── */
+    .actions {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-action {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: var(--rayon);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-docx {
+      background: var(--vert-header);
+      color: white;
+    }
+    .btn-docx:hover { background: var(--vert-hover); }
+    .btn-drive {
+      background: #1a73e8;
+      color: white;
+    }
+    .btn-drive:hover { background: #1558b0; }
+    .btn-drive:disabled { background: #aaa; cursor: default; }
+    .btn-reset {
+      background: var(--gris-clair);
+      color: var(--texte);
+    }
+    .btn-reset:hover { background: #d5d0cb; }
+
+    /* ── MESSAGES STATUT ── */
+    .statut {
+      margin: 0 12px;
+      padding: 12px 16px;
+      border-radius: var(--rayon);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .statut.succes {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .statut.erreur {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .statut.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    /* ── TRANSCRIPTION BRUTE (debug) ── */
+    #debug-transcription {
+      display: none;
+      margin: 0 12px 14px;
+      padding: 12px;
+      background: #f8f8f8;
+      border: 1px solid #ddd;
+      border-radius: var(--rayon);
+      font-size: 0.75rem;
+      color: #666;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.7rem;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Fiche Consultation Ostéo-Énergétique</h1>
+  <p>Transcription & sauvegarde automatique</p>
+</header>
+
+<!-- ÉTAPE 1 : PHOTOS -->
+<div class="section">
+  <div class="section-titre">📷 Étape 1 — Photographier la fiche (recto + verso)</div>
+  <div class="etape-photo">
+
+    <div class="photos-rangee">
+      <!-- Photo 1 -->
+      <div class="photo-slot">
+        <div class="photo-slot-label">Page 1 — Recto</div>
+        <button class="btn-photo" id="btn-photo-1" onclick="document.getElementById('input-photo-1').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Prendre / Choisir
+        </button>
+        <input type="file" id="input-photo-1" class="input-photo" accept="image/*" capture="environment" onchange="apercuPhoto(event, 1)" />
+        <img id="apercu-img-1" class="apercu-mini" src="" alt="Aperçu page 1" />
+      </div>
+
+      <!-- Photo 2 -->
+      <div class="photo-slot">
+        <div class="photo-slot-label">Page 2 — Verso</div>
+        <button class="btn-photo" id="btn-photo-2" onclick="document.getElementById('input-photo-2').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Prendre / Choisir
+        </button>
+        <input type="file" id="input-photo-2" class="input-photo" accept="image/*" capture="environment" onchange="apercuPhoto(event, 2)" />
+        <img id="apercu-img-2" class="apercu-mini" src="" alt="Aperçu page 2" />
+      </div>
+    </div>
+
+    <div id="statut-photos" style="font-size:0.8rem; color:var(--vert-label); text-align:center; margin-bottom:10px; display:none"></div>
+
+    <button class="btn-transcrire" id="btn-transcrire" onclick="transcrire()" disabled>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+        <path d="M8 12l2 2 4-4"/>
+      </svg>
+      <span id="btn-transcrire-label">Transcrire avec l'IA</span>
+    </button>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      Transcription en cours…
+    </div>
+  </div>
+</div>
+
+<div class="statut" id="statut-transcription"></div>
+
+<!-- TABLEAU 1 : INFORMATIONS PATIENT -->
+<div class="section" id="section-form" style="display:none">
+  <div class="section-titre">👤 Tableau 1 — Informations Patient</div>
+  <div class="champs">
+    <div class="champ-rangee">
+      <div class="champ">
+        <label>Nom</label>
+        <input type="text" id="nom" placeholder="Dupont" />
+      </div>
+      <div class="champ">
+        <label>Prénom</label>
+        <input type="text" id="prenom" placeholder="Marie" />
+      </div>
+    </div>
+    <div class="champ-rangee">
+      <div class="champ">
+        <label>Âge</label>
+        <input type="text" id="age" placeholder="42 ans" />
+      </div>
+      <div class="champ">
+        <label>Ville</label>
+        <input type="text" id="ville" placeholder="Nantes" />
+      </div>
+    </div>
+    <div class="champ-rangee">
+      <div class="champ">
+        <label>Date RDV</label>
+        <input type="date" id="date-rdv" />
+      </div>
+      <div class="champ">
+        <label>Source</label>
+        <input type="text" id="source" placeholder="Bouche-à-oreille…" />
+      </div>
+    </div>
+    <div class="champ">
+      <label>Métier</label>
+      <input type="text" id="metier" placeholder="Infirmière…" />
+    </div>
+    <div class="champ">
+      <label>Motif de consultation</label>
+      <textarea id="motif" placeholder="Douleurs lombaires, stress…"></textarea>
+    </div>
+    <div class="champ">
+      <label>Antécédents</label>
+      <textarea id="antecedents" placeholder="Opérations, maladies…"></textarea>
+    </div>
+    <div class="champ-rangee-3">
+      <div class="champ">
+        <label>Sommeil</label>
+        <select id="sommeil">
+          <option value="">—</option>
+          <option>Bon</option>
+          <option>Moyen</option>
+          <option>Mauvais</option>
+          <option>Perturbé</option>
+        </select>
+      </div>
+      <div class="champ">
+        <label>Énergie</label>
+        <select id="energie">
+          <option value="">—</option>
+          <option>Bonne</option>
+          <option>Moyenne</option>
+          <option>Faible</option>
+          <option>Épuisement</option>
+        </select>
+      </div>
+      <div class="champ">
+        <label>Digestion</label>
+        <select id="digestion">
+          <option value="">—</option>
+          <option>Bonne</option>
+          <option>Lente</option>
+          <option>Troubles</option>
+          <option>Ballonnements</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLEAU 2 : BILAN & SÉANCE -->
+<div class="section" id="section-form2" style="display:none">
+  <div class="section-titre">🌿 Tableau 2 — Bilan & Séance</div>
+  <div class="champs">
+    <div class="champ">
+      <label>Alimentation</label>
+      <textarea id="alimentation" placeholder="Régime, habitudes…"></textarea>
+    </div>
+    <div class="champ">
+      <label>Traitements en cours</label>
+      <textarea id="traitements" placeholder="Médicaments, compléments…"></textarea>
+    </div>
+    <div class="champ">
+      <label>Autres thérapeutes</label>
+      <input type="text" id="autres-therapeutes" placeholder="Kiné, ostéo, médecin…" />
+    </div>
+  </div>
+
+  <!-- CONTRE-INDICATIONS -->
+  <div class="section-titre" style="background: var(--vert-label); font-size:0.8rem;">⚠️ Contre-indications</div>
+  <div class="contre-indications" id="contre-indications">
+    <div class="ci-item">
+      <label>Épilepsie</label>
+      <div class="ci-toggle">
+        <button id="ci-epilepsie-non" onclick="setCi('epilepsie','Non')" class="actif-non">Non</button>
+        <button id="ci-epilepsie-oui" onclick="setCi('epilepsie','Oui')">Oui</button>
+      </div>
+    </div>
+    <div class="ci-item">
+      <label>Phlébite</label>
+      <div class="ci-toggle">
+        <button id="ci-phlebite-non" onclick="setCi('phlebite','Non')" class="actif-non">Non</button>
+        <button id="ci-phlebite-oui" onclick="setCi('phlebite','Oui')">Oui</button>
+      </div>
+    </div>
+    <div class="ci-item">
+      <label>Cardiaque</label>
+      <div class="ci-toggle">
+        <button id="ci-cardiaque-non" onclick="setCi('cardiaque','Non')" class="actif-non">Non</button>
+        <button id="ci-cardiaque-oui" onclick="setCi('cardiaque','Oui')">Oui</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="champs">
+    <div class="champ" style="margin-top:12px">
+      <label>Tests énergétiques</label>
+      <textarea id="tests-energetiques" placeholder="Résultats des tests…" style="min-height:100px"></textarea>
+    </div>
+    <div class="champ">
+      <label>Conclusion</label>
+      <textarea id="conclusion" placeholder="Bilan global de la séance…" style="min-height:100px"></textarea>
+    </div>
+    <div class="champ">
+      <label>Séance réalisée</label>
+      <textarea id="seance" placeholder="Techniques utilisées, zones travaillées…" style="min-height:120px"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div class="actions" id="section-actions" style="display:none">
+  <button class="btn-action btn-docx" onclick="genererDocx()">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+      <polyline points="10 9 9 9 8 9"/>
+    </svg>
+    Générer le fichier .docx
+  </button>
+  <button class="btn-action btn-drive" id="btn-drive" onclick="sauvegarderDrive()" disabled>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 9.97 19.79 19.79 0 0 1 1.61 1.34 2 2 0 0 1 3.6.16h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 7.91a16 16 0 0 0 6 6l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.92 15.2l-.27 1.39z"/>
+    </svg>
+    Sauvegarder sur Google Drive
+  </button>
+  <button class="btn-action btn-reset" onclick="resetApp()">
+    🔄 Nouvelle fiche
+  </button>
+</div>
+
+<div class="statut" id="statut-global"></div>
+<pre id="debug-transcription"></pre>
+
+<footer>Ostéo-Énergétique · Vallet (44) · App v2.0</footer>
+
+<script>
+  // ── ÉTAT ──────────────────────────────────────────────────────────
+  let images = { 1: null, 2: null }; // base64 des 2 photos
+  let docxBlob = null;
+  const ciState = { epilepsie: 'Non', phlebite: 'Non', cardiaque: 'Non' };
+
+  // ── APERÇU PHOTOS ────────────────────────────────────────────────
+  function apercuPhoto(e, num) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      images[num] = ev.target.result.split(',')[1];
+      const img = document.getElementById(`apercu-img-${num}`);
+      img.src = ev.target.result;
+      img.style.display = 'block';
+      const btn = document.getElementById(`btn-photo-${num}`);
+      btn.classList.add('photo-ok');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Photo ${num} ✓`;
+      mettreAJourBoutonTranscrire();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function mettreAJourBoutonTranscrire() {
+    const nb = (images[1] ? 1 : 0) + (images[2] ? 1 : 0);
+    const btn = document.getElementById('btn-transcrire');
+    const label = document.getElementById('btn-transcrire-label');
+    const statut = document.getElementById('statut-photos');
+    if (nb === 0) {
+      btn.disabled = true;
+      statut.style.display = 'none';
+    } else if (nb === 1) {
+      btn.disabled = false;
+      statut.style.display = 'block';
+      statut.textContent = '✅ 1 photo chargée — vous pouvez transcrire ou ajouter la 2ᵉ page';
+      label.textContent = 'Transcrire avec l\'IA (1 page)';
+    } else {
+      btn.disabled = false;
+      statut.style.display = 'block';
+      statut.textContent = '✅ 2 photos chargées — prêt pour la transcription complète';
+      label.textContent = 'Transcrire les 2 pages avec l\'IA';
+    }
+  }
+
+  // ── CONTRE-INDICATIONS ────────────────────────────────────────────
+  function setCi(nom, valeur) {
+    ciState[nom] = valeur;
+    ['oui','non'].forEach(v => {
+      const btn = document.getElementById(`ci-${nom}-${v}`);
+      btn.className = '';
+      if (v === valeur.toLowerCase()) {
+        btn.className = valeur === 'Oui' ? 'actif-oui' : 'actif-non';
+      }
+    });
+  }
+
+  // ── REMPLIR UN CHAMP ──────────────────────────────────────────────
+  function remplir(id, valeur) {
+    const el = document.getElementById(id);
+    if (!el || !valeur) return;
+    if (el.tagName === 'SELECT') {
+      const opts = Array.from(el.options).map(o => o.value.toLowerCase());
+      const v = valeur.toLowerCase();
+      const idx = opts.findIndex(o => o.includes(v) || v.includes(o));
+      if (idx >= 0) el.selectedIndex = idx;
+    } else {
+      el.value = valeur;
+    }
+  }
+
+  // ── TRANSCRIRE ────────────────────────────────────────────────────
+  async function transcrire() {
+    const nbPhotos = (images[1] ? 1 : 0) + (images[2] ? 1 : 0);
+    if (nbPhotos === 0) return;
+
+    const btn = document.getElementById('btn-transcrire');
+    const loading = document.getElementById('loading');
+    const statut = document.getElementById('statut-transcription');
+
+    btn.disabled = true;
+    loading.style.display = 'block';
+    statut.style.display = 'none';
+
+    // Construire le contenu avec 1 ou 2 images
+    const contenu = [];
+    if (images[1]) contenu.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: images[1] } });
+    if (images[2]) contenu.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: images[2] } });
+
+    const nbMsg = nbPhotos === 2
+      ? 'Tu reçois 2 photos (recto et verso) d\'une fiche de consultation ostéo-énergétique.'
+      : 'Tu reçois 1 photo d\'une fiche de consultation ostéo-énergétique.';
+
+    contenu.push({
+      type: 'text',
+      text: `${nbMsg}
+Extrais TOUS les champs visibles sur ${nbPhotos === 2 ? 'les deux pages' : 'la page'} et réponds UNIQUEMENT en JSON valide, sans markdown, sans backticks, sans commentaires.
+
+Format attendu :
+{
+  "nom": "",
+  "prenom": "",
+  "age": "",
+  "ville": "",
+  "date_rdv": "",
+  "source": "",
+  "metier": "",
+  "motif": "",
+  "antecedents": "",
+  "sommeil": "",
+  "energie": "",
+  "digestion": "",
+  "alimentation": "",
+  "traitements": "",
+  "autres_therapeutes": "",
+  "ci_epilepsie": "Non",
+  "ci_phlebite": "Non",
+  "ci_cardiaque": "Non",
+  "tests_energetiques": "",
+  "conclusion": "",
+  "seance": ""
+}
+
+Pour les contre-indications, réponds "Oui" ou "Non".
+Pour sommeil : Bon/Moyen/Mauvais/Perturbé. Pour énergie : Bonne/Moyenne/Faible/Épuisement. Pour digestion : Bonne/Lente/Troubles/Ballonnements.
+Si un champ n'est pas lisible ou absent, laisse une chaîne vide.`
+    });
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: contenu }]
+        })
+      });
+
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const texte = data.content[0].text.trim();
+      let json;
+      try {
+        json = JSON.parse(texte);
+      } catch {
+        const match = texte.match(/\{[\s\S]*\}/);
+        if (match) json = JSON.parse(match[0]);
+        else throw new Error('Réponse JSON invalide');
+      }
+
+      // Remplir le formulaire
+      remplir('nom', json.nom);
+      remplir('prenom', json.prenom);
+      remplir('age', json.age);
+      remplir('ville', json.ville);
+      if (json.date_rdv) {
+        const d = parseDate(json.date_rdv);
+        if (d) document.getElementById('date-rdv').value = d;
+      }
+      remplir('source', json.source);
+      remplir('metier', json.metier);
+      remplir('motif', json.motif);
+      remplir('antecedents', json.antecedents);
+      remplir('sommeil', json.sommeil);
+      remplir('energie', json.energie);
+      remplir('digestion', json.digestion);
+      remplir('alimentation', json.alimentation);
+      remplir('traitements', json.traitements);
+      remplir('autres-therapeutes', json.autres_therapeutes);
+      if (json.ci_epilepsie) setCi('epilepsie', json.ci_epilepsie);
+      if (json.ci_phlebite) setCi('phlebite', json.ci_phlebite);
+      if (json.ci_cardiaque) setCi('cardiaque', json.ci_cardiaque);
+      remplir('tests-energetiques', json.tests_energetiques);
+      remplir('conclusion', json.conclusion);
+      remplir('seance', json.seance);
+
+      // Afficher les sections
+      document.getElementById('section-form').style.display = 'block';
+      document.getElementById('section-form2').style.display = 'block';
+      document.getElementById('section-actions').style.display = 'flex';
+
+      afficherStatut('statut-transcription', `✅ Transcription de ${nbPhotos} page(s) réussie ! Vérifiez et corrigez si besoin.`, 'succes');
+      document.getElementById('section-form').scrollIntoView({ behavior: 'smooth' });
+
+    } catch (err) {
+      afficherStatut('statut-transcription', `❌ Erreur : ${err.message}`, 'erreur');
+    } finally {
+      btn.disabled = false;
+      loading.style.display = 'none';
+    }
+  }
+
+  // ── PARSER DATE ───────────────────────────────────────────────────
+  function parseDate(str) {
+    if (!str) return null;
+    // JJ/MM/AAAA ou JJ-MM-AAAA
+    const m1 = str.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+    if (m1) return `${m1[3]}-${m1[2].padStart(2,'0')}-${m1[1].padStart(2,'0')}`;
+    // AAAA-MM-JJ
+    const m2 = str.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m2) return str;
+    return null;
+  }
+
+  // ── LIRE LES CHAMPS ───────────────────────────────────────────────
+  function lireFiche() {
+    const dateVal = document.getElementById('date-rdv').value;
+    let dateAffichee = dateVal;
+    if (dateVal) {
+      const parts = dateVal.split('-');
+      if (parts.length === 3) dateAffichee = `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return {
+      nom: v('nom'), prenom: v('prenom'), age: v('age'), ville: v('ville'),
+      date_rdv: dateAffichee, source: v('source'), metier: v('metier'),
+      motif: v('motif'), antecedents: v('antecedents'),
+      sommeil: v('sommeil'), energie: v('energie'), digestion: v('digestion'),
+      alimentation: v('alimentation'), traitements: v('traitements'),
+      autres_therapeutes: v('autres-therapeutes'),
+      ci_epilepsie: ciState.epilepsie, ci_phlebite: ciState.phlebite, ci_cardiaque: ciState.cardiaque,
+      tests_energetiques: v('tests-energetiques'),
+      conclusion: v('conclusion'), seance: v('seance')
+    };
+  }
+  function v(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  // ── GÉNÉRER DOCX ──────────────────────────────────────────────────
+  async function genererDocx() {
+    const f = lireFiche();
+    const { Document, Table, TableRow, TableCell, Paragraph, TextRun,
+            WidthType, BorderStyle, AlignmentType, HeadingLevel,
+            ShadingType, Packer } = docx;
+
+    const cellHeader = (text) => new TableCell({
+      children: [new Paragraph({
+        children: [new TextRun({ text, bold: true, color: 'FFFFFF', size: 20 })],
+        alignment: AlignmentType.LEFT
+      })],
+      shading: { fill: '4a6741', type: ShadingType.CLEAR, color: '4a6741' },
+      width: { size: 30, type: WidthType.PERCENTAGE }
+    });
+
+    const cellValeur = (text) => new TableCell({
+      children: [new Paragraph({
+        children: [new TextRun({ text: text || '—', size: 20 })]
+      })],
+      width: { size: 70, type: WidthType.PERCENTAGE }
+    });
+
+    const ligne = (label, valeur) => new TableRow({
+      children: [cellHeader(label), cellValeur(valeur)]
+    });
+
+    const headerSection = (text) => new TableRow({
+      children: [new TableCell({
+        children: [new Paragraph({
+          children: [new TextRun({ text, bold: true, color: 'FFFFFF', size: 22 })],
+          alignment: AlignmentType.CENTER
+        })],
+        columnSpan: 2,
+        shading: { fill: '2c3e2d', type: ShadingType.CLEAR, color: '2c3e2d' }
+      })]
+    });
+
+    const ciTexte = `Épilepsie : ${f.ci_epilepsie} | Phlébite : ${f.ci_phlebite} | Cardiaque : ${f.ci_cardiaque}`;
+
+    const doc = new Document({
+      sections: [{
+        children: [
+          new Paragraph({
+            children: [new TextRun({
+              text: `Fiche de Consultation Ostéo-Énergétique`,
+              bold: true, size: 28, color: '2c3e2d'
+            })],
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 300 }
+          }),
+
+          // Tableau 1
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              headerSection('TABLEAU 1 — INFORMATIONS PATIENT'),
+              ligne('Nom', f.nom),
+              ligne('Prénom', f.prenom),
+              ligne('Âge', f.age),
+              ligne('Ville', f.ville),
+              ligne('Date du RDV', f.date_rdv),
+              ligne('Source', f.source),
+              ligne('Métier', f.metier),
+              ligne('Motif de consultation', f.motif),
+              ligne('Antécédents', f.antecedents),
+              ligne('Sommeil', f.sommeil),
+              ligne('Énergie', f.energie),
+              ligne('Digestion', f.digestion),
+            ]
+          }),
+
+          new Paragraph({ spacing: { after: 300 } }),
+
+          // Tableau 2
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [
+              headerSection('TABLEAU 2 — BILAN & SÉANCE'),
+              ligne('Alimentation', f.alimentation),
+              ligne('Traitements', f.traitements),
+              ligne('Autres thérapeutes', f.autres_therapeutes),
+              ligne('Contre-indications', ciTexte),
+              ligne('Tests énergétiques', f.tests_energetiques),
+              ligne('Conclusion', f.conclusion),
+              ligne('Séance réalisée', f.seance),
+            ]
+          })
+        ]
+      }]
+    });
+
+    docxBlob = await Packer.toBlob(doc);
+
+    // Téléchargement local
+    const nom = f.nom || 'Patient';
+    const prenom = f.prenom || '';
+    const date = f.date_rdv.replace(/\//g, '-') || 'date';
+    const nomFichier = `Consultation_${date}.docx`;
+    const url = URL.createObjectURL(docxBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nomFichier;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    document.getElementById('btn-drive').disabled = false;
+    afficherStatut('statut-global', `✅ Fichier ${nomFichier} généré et téléchargé.`, 'succes');
+  }
+
+  // ── SAUVEGARDER SUR GOOGLE DRIVE ─────────────────────────────────
+  async function sauvegarderDrive() {
+    if (!docxBlob) {
+      afficherStatut('statut-global', '❌ Générez d\'abord le fichier .docx.', 'erreur');
+      return;
+    }
+    const f = lireFiche();
+    const nom = f.nom || 'Patient';
+    const prenom = f.prenom || '';
+    const nomPatient = `${nom} ${prenom}`.trim();
+    const date = f.date_rdv.replace(/\//g, '-') || 'date';
+    const nomFichier = `Consultation_${date}.docx`;
+    const dossierRacine = 'Fiches consultations clients';
+    const dossierPatient = nomPatient;
+
+    afficherStatut('statut-global', '⏳ Sauvegarde sur Google Drive en cours…', 'info');
+    document.getElementById('btn-drive').disabled = true;
+
+    try {
+      // Convertir le blob en base64
+      const base64 = await blobToBase64(docxBlob);
+
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          mcp_servers: [{
+            type: 'url',
+            url: 'https://drivemcp.googleapis.com/mcp/v1',
+            name: 'google-drive-mcp'
+          }],
+          messages: [{
+            role: 'user',
+            content: `Tu dois sauvegarder un fichier Word sur Google Drive.
+Structure à créer :
+📁 "${dossierRacine}"
+   └ 📁 "${dossierPatient}"
+       └ 📄 "${nomFichier}"
+
+Voici le fichier en base64 (format .docx) :
+${base64}
+
+Étapes :
+1. Trouve ou crée le dossier "${dossierRacine}" à la racine de Drive
+2. Dans ce dossier, trouve ou crée le sous-dossier "${dossierPatient}"
+3. Crée le fichier "${nomFichier}" dans ce sous-dossier avec le contenu base64 fourni
+
+Réponds avec "SUCCÈS : [URL du fichier]" si tout s'est bien passé.`
+          }]
+        })
+      });
+
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const texte = data.content.map(i => i.text || '').join('\n');
+
+      if (texte.includes('SUCCÈS') || texte.toLowerCase().includes('success') || texte.includes('créé')) {
+        afficherStatut('statut-global', `✅ Fichier sauvegardé sur Google Drive dans "${dossierRacine}/${dossierPatient}/"`, 'succes');
+      } else {
+        afficherStatut('statut-global', `ℹ️ Réponse Drive : ${texte.substring(0, 200)}`, 'info');
+      }
+    } catch (err) {
+      afficherStatut('statut-global', `❌ Erreur Drive : ${err.message}`, 'erreur');
+      document.getElementById('btn-drive').disabled = false;
+    }
+  }
+
+  // ── UTILITAIRES ───────────────────────────────────────────────────
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function afficherStatut(id, message, type) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+    el.className = `statut ${type}`;
+    el.style.display = 'block';
+    if (type === 'succes') setTimeout(() => el.style.display = 'none', 6000);
+  }
+
+  function resetApp() {
+    if (!confirm('Effacer toute la fiche et recommencer ?')) return;
+    // Reset photos
+    [1, 2].forEach(n => {
+      document.getElementById(`input-photo-${n}`).value = '';
+      const img = document.getElementById(`apercu-img-${n}`);
+      img.src = ''; img.style.display = 'none';
+      const btn = document.getElementById(`btn-photo-${n}`);
+      btn.classList.remove('photo-ok');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Prendre / Choisir`;
+      images[n] = null;
+    });
+    document.getElementById('statut-photos').style.display = 'none';
+    document.getElementById('btn-transcrire').disabled = true;
+    document.getElementById('btn-transcrire-label').textContent = 'Transcrire avec l\'IA';
+    document.getElementById('section-form').style.display = 'none';
+    document.getElementById('section-form2').style.display = 'none';
+    document.getElementById('section-actions').style.display = 'none';
+    document.getElementById('statut-transcription').style.display = 'none';
+    document.getElementById('statut-global').style.display = 'none';
+    docxBlob = null;
+    setCi('epilepsie', 'Non');
+    setCi('phlebite', 'Non');
+    setCi('cardiaque', 'Non');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
